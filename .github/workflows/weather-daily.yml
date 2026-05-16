@@ -1,0 +1,57 @@
+name: weather-daily
+
+on:
+  schedule:
+    - cron: '0 12 * * 1-5'   # 12:00 UTC, Monday–Friday
+  workflow_dispatch:
+
+concurrency:
+  group: weather-daily
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment: prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run weather_daily.py
+        env:
+          R2_PREFIX: Open-Meteo
+          R2_WEATHER_DAILY_CSV_KEY: weather_daily.csv
+          R2_SKIP_DATES_KEY: skip_dates.json
+          HOME_LATITUDE: ${{ secrets.HOME_LATITUDE }}
+          HOME_LONGITUDE: ${{ secrets.HOME_LONGITUDE }}
+          WORK_LATITUDE: ${{ secrets.WORK_LATITUDE }}
+          WORK_LONGITUDE: ${{ secrets.WORK_LONGITUDE }}
+          TIMEZONE: America/Montevideo
+          WEATHER_PAST_DAYS: 5
+          WEATHER_START_HOUR: 6
+          WEATHER_END_HOUR: 19
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
+        run: python weather_daily.py
