@@ -1,8 +1,8 @@
 name: weather-daily
 
 on:
-  schedule:
-    - cron: '0 12 * * 1-5'   # 12:00 UTC, Monday–Friday
+#  schedule:
+#    - cron: '0 12 * * 1-5'   # 12:00 UTC, Monday–Friday
   workflow_dispatch:
 
 concurrency:
